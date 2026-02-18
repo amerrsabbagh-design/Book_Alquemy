@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library</title>
+</head>
+<body>
+  <h1>Library</h1>
+
+  <p>
+    <a href="{{ url_for('add_author') }}">Add Author</a> |
+    <a href="{{ url_for('add_book') }}">Add Book</a>
+  </p>
+
+  <form method="GET" action="{{ url_for('home') }}">
+    <input type="text" name="q" placeholder="Search books or authors"
+           value="{{ q or '' }}">
+    <button type="submit">Search</button>
+    <a href="{{ url_for('home') }}">Clear</a>
+  </form>
+
+  <p>
+    Sort by:
+    <a href="{{ url_for('home', sort='title', q=q) }}">Title</a> |
+    <a href="{{ url_for('home', sort='author', q=q) }}">Author</a>
+  </p>
+
+  {% if q %}
+    <p>Results for "<strong>{{ q }}</strong>":</p>
+  {% endif %}
+
+  <ul>
+  {% for book in books %}
+    <li>
+      {{ book.title }} — {{ book.author.name }}
+      {% if book.publication_year %} ({{ book.publication_year }}){% endif %}
+
+      <form action="{{ url_for('delete_book', book_id=book.id) }}"
+            method="POST"
+            style="display:inline">
+        <button type="submit"
+                onclick="return confirm('Delete this book?');">
+          Delete Book
+        </button>
+      </form>
+    </li>
+  {% else %}
+    <li>No books found{% if q %} matching "{{ q }}"{% endif %}.</li>
+  {% endfor %}
+</ul>
+
+</body>
+</html>
